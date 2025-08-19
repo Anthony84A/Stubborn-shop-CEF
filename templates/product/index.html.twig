@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Boutique{% endblock %}
+
+{% block body %}
+
+
+<div class="products-grid">
+    <!-- Filtre prix -->
+    <div class="filter-container">
+        <form method="get" action="{{ path('app_products') }}">
+            <label for="price_range">Fourchette de prix</label>
+            <select name="price_range" id="price_range" onchange="this.form.submit()">
+                <option value="" {% if priceRange == '' %}selected{% endif %}>Tous les prix</option>
+                <option value="10-29" {% if priceRange == '10-29' %}selected{% endif %}>10 à 29 €</option>
+                <option value="29-35" {% if priceRange == '29-35' %}selected{% endif %}>30 à 35 €</option>
+                <option value="35-50" {% if priceRange == '35-50' %}selected{% endif %}>35 à 50 €</option>
+            </select>
+        </form>
+    </div>
+
+    {% for product in products %}
+        <div class="product-card">
+            <img src="{{ asset('images/products/' ~ product.image) }}" alt="{{ product.name }}">
+            <div class="product-info">
+                <div>
+                    <div class="product-name">{{ product.name }}</div>
+                    <div class="product-price">{{ product.price }} €</div>
+                </div>
+                <a href="{{ path('app_product_show', {id: product.id}) }}" class="btn-view">Voir</a>
+            </div>
+        </div>
+    {% else %}
+        <p>Aucun produit disponible.</p>
+    {% endfor %}
+</div>
+{% endblock %}

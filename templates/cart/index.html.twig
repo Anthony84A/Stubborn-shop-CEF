@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Votre Panier{% endblock %}
+
+{% block body %}
+<div class="cart-container">
+    <h1>Votre Panier</h1>
+
+    {% if cartItems is empty %}
+        <p>Votre panier est vide.</p>
+    {% else %}
+        <div class="cart-items">
+            {% for item in cartItems %}
+                <div class="cart-item">
+                    <!-- Colonne image -->
+                    <div class="item-col item-image">
+                        <img src="{{ asset('images/products/' ~ item.product.image) }}" alt="{{ item.product.name }}">
+                    </div>
+
+                    <!-- Colonne nom -->
+                    <div class="item-col item-name">
+                        <div class="col-title">Nom</div>
+                        {{ item.product.name }}
+                    </div>
+
+                    <!-- Colonne prix -->
+                    <div class="item-col item-price">
+                        <div class="col-title">Prix</div>
+                        {{ item.product.price }} €
+                    </div>
+
+                    <!-- Colonne taille + bouton -->
+                    <div class="item-col item-size">
+                        <div class="col-title">Taille</div>
+                        <div>{{ item.size }}</div>
+                        <form action="{{ path('app_cart_remove', {'id': item.product.id, 'size': item.size|lower}) }}" method="post" onsubmit="return confirm('Supprimer cet article ?');">
+                            <button type="submit" class="btn-remove">Retirer du panier</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="cart-summary">
+            <div class="total-box">
+                <strong>Total : {{ total|number_format(2, ',', ' ') }} €</strong>
+            </div>
+            <div class="checkout-buttons">
+                <button id="checkout-button" class="btn-checkout">Finaliser ma commande</button>
+                <a href="{{ path('app_products') }}" class="btn-continue">Continuer mes achats</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const stripe = Stripe('{{ stripe_public_key }}');
+        const checkoutBtn = document.getElementById('checkout-button');
+        if (checkoutBtn) {
+            checkoutBtn.addEventListener('click', function () {
+                fetch('{{ path('app_create_checkout_session') }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                })
+                .then(response => {
+                    if (!response.ok) return response.json().then(err => Promise.reject(err));
+                    return response.json();
+                })
+                .then(session => stripe.redirectToCheckout({ sessionId: session.id }))
+                .catch(error => {
+                    alert(error.error || error.message || 'Une erreur est survenue.');
+                    console.error('Erreur Stripe:', error);
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

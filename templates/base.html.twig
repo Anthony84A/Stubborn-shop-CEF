@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Stubborn Shop{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-left">
+            <img src="{{ asset('images/Logo.png') }}" alt="Logo Stubborn" class="logo">
+            <p class="slogan">Don't compromise on your look</p>
+        </div>
+
+        {% if app.request.get('_route') starts with 'app_product_admin' %}
+            <h2 class="backoffice-title">Back-office</h2>
+        {% endif %}
+        
+        <nav class="header-right">
+            <ul class="nav-menu">
+                {% if app.user %}
+                    <li><a href="{{ path('app_home') }}" class="{{ app.request.get('_route') == 'app_home' ? 'active' : '' }}">Accueil</a></li>
+                    <li><a href="{{ path('app_products') }}" class="{{ app.request.get('_route') == 'app_products' ? 'active' : '' }}">Boutique</a></li>
+                    <li><a href="{{ path('app_cart') }}" class="{{ app.request.get('_route') == 'app_cart' ? 'active' : '' }}">Panier</a></li>
+                    <li><a href="{{ path('app_logout') }}">Se déconnecter</a></li>
+                {% else %}
+                    <li><a href="{{ path('app_home') }}" class="{{ app.request.get('_route') == 'app_home' ? 'active' : '' }}">Accueil</a></li>
+                    <li><a href="{{ path('app_login') }}" class="{{ app.request.get('_route') == 'app_login' ? 'active' : '' }}">Se connecter</a></li>
+                    <li><a href="{{ path('app_register') }}" class="{{ app.request.get('_route') == 'app_register' ? 'active' : '' }}">S’inscrire</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <!-- CONTENU DES PAGES -->
+    <main>
+        {% block body %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <p><strong>Nom de la société :</strong> Stubborn</p>
+        <p><strong>Adresse :</strong> Piccadilly Circus, London W1J 0DA, Royaume-Uni</p>
+        <p><strong>Contact :</strong> stubborn@blabla.com</p>
+        <p><strong>Slogan :</strong> Don't compromise on your look</p>
+    </footer>
+</body>
+</html>

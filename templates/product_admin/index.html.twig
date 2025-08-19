@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration des Sweat-shirts{% endblock %}
+
+{% block body %}
+
+<div style="max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 30px;">
+
+    {# Formulaire d'ajout #}
+    <div style="background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.15);">
+        <h2>Ajouter un nouveau sweat-shirt</h2>
+        {{ form_start(form, {'attr': {'enctype': 'multipart/form-data', 'style': 'display:flex; flex-wrap:wrap; gap:15px; align-items:center;'}}) }}
+            {{ form_row(form.image) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.price) }}
+            {{ form_row(form.isFeatured) }}
+            {{ form_row(form.stock) }}
+            <div style="flex-basis:100%; margin-top:15px;">
+                <button class="btn btn-success">Ajouter</button>
+            </div>
+        {{ form_end(form) }}
+    </div>
+
+    {# Liste des produits existants #}
+    {% for product in products %}
+        <div style="background:#fff; padding:20px; border-radius:10px; box-shadow:0 4px 8px rgba(0,0,0,0.15);">
+            <form method="post" action="{{ path('app_product_admin_edit', {'id': product.id}) }}" enctype="multipart/form-data" style="display:flex; flex-wrap:wrap; gap:15px; align-items:center;">
+                <input type="hidden" name="_token" value="{{ csrf_token('edit' ~ product.id) }}">
+
+                {% if product.image %}
+                    <img src="{{ asset('images/products/' ~ product.image) }}" alt="{{ product.name }}" style="height:80px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+                {% endif %}
+                <input type="file" name="image" class="form-control" style="width:150px;">
+
+                <input type="text" name="name" value="{{ product.name }}" class="form-control" style="width:150px;">
+                <input type="number" step="0.01" name="price" value="{{ product.price }}" class="form-control" style="width:100px;">
+
+                <input type="checkbox" name="isFeatured" value="1" {% if product.isFeatured %}checked{% endif %}> En avant
+
+                <div>
+                    {% for size in ['XS','S','M','L','XL'] %}
+                        {{ size }}: <input type="number" name="stock[{{ size }}]" value="{{ product.getStockForSize(size) }}" class="form-control mb-1" style="width:60px;"><br>
+                    {% endfor %}
+                </div>
+
+                <div style="flex-basis:100%; margin-top:15px; display:flex; gap:10px;">
+                    <button class="btn btn-primary btn-sm" type="submit">Modifier</button>
+            </form>
+
+            <form method="post" action="{{ path('app_product_admin_delete', {'id': product.id}) }}" style="display:inline-block;" onsubmit="return confirm('Supprimer ce sweat-shirt ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id) }}">
+                <button class="btn btn-danger btn-sm">Supprimer</button>
+            </form>
+                </div>
+        </div>
+    {% else %}
+        <p>Aucun sweat-shirt trouvé.</p>
+    {% endfor %}
+
+</div>
+{% endblock %}

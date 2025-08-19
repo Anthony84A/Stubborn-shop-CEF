@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+<main class="site-main">
+
+    <section class="featured-products">
+        {% for product in featuredProducts %}
+            <div class="product-card">
+                <img src="{{ asset('images/products/' ~ product.image) }}" alt="{{ product.name }}">
+                <div class="product-info">
+                    <div class="product-left">
+                        <h3>{{ product.name }}</h3>
+                        <p class="price">{{ product.price }} €</p>
+                    </div>
+                    <div class="product-right">
+                        {% if app.user %}
+                            <a href="{{ path('app_product_show', {'id': product.id}) }}" class="btn-view">Voir</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p>Aucun produit mis en avant pour le moment.</p>
+        {% endfor %}
+    </section>
+</main>
+{% endblock %}

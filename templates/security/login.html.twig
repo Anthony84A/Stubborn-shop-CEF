@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+<main class="site-main">
+    <div class="login-container">
+        <h2>Se connecter</h2>
+        <hr>
+
+        {% if error %}
+            <div class="alert-error">
+                {{ error.messageKey|trans(error.messageData, 'security') }}
+            </div>
+        {% endif %}
+
+        <form method="post" class="login-form">
+            <label for="inputEmail">Email</label>
+            <input type="email" value="{{ last_username }}" name="email" id="inputEmail" required autofocus>
+
+            <label for="inputPassword">Mot de passe</label>
+            <input type="password" name="password" id="inputPassword" required>
+
+            <button type="submit" class="btn-submit">Se connecter</button>
+        </form>
+
+        <hr>
+        <p>Pas encore inscrit ?</p>
+        <a href="{{ path('app_register') }}" class="btn-secondary">Créer un compte</a>
+    </div>
+</main>
+{% endblock %}

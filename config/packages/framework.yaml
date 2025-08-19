@@ -1,0 +1,16 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    session:
+        # Si tu es en dev sur HTTP, met cookie_secure à false
+        cookie_secure: false
+        cookie_samesite: lax
+        cookie_httponly: true
+        # facultatif : durée de vie de la session (ex: 1 heure)
+        # gc_maxlifetime: 3600
+
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file
